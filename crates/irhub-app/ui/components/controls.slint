@@ -1,0 +1,270 @@
+import { Theme, Icons, IconData } from "../theme.slint";
+import { Icon } from "icon.slint";
+import { Pressable } from "pressable.slint";
+
+export component Toggle {
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(checked: bool);
+
+    width: 40px;
+    height: 22px;
+    forward-focus: press;
+
+    function flip() {
+        if (!root.enabled) { return; }
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+
+    track := Rectangle {
+        border-radius: Theme.radius-sm;
+        background: root.checked ? (press.hovered ? Theme.accent-hover : Theme.accent)
+            : (press.hovered ? Theme.surface-pressed : Theme.surface-raised);
+        border-width: press.keyboard-focus ? 2px : (root.checked ? 0px : 1px);
+        border-color: press.keyboard-focus ? Theme.focus : Theme.border-strong;
+        opacity: root.enabled ? 1 : 0.45;
+        animate background { duration: Theme.normal; }
+
+        knob := Rectangle {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            x: root.checked ? parent.width - self.width - 3px : 3px;
+            border-radius: 2px;
+            background: root.checked ? Theme.accent-text : Theme.text-muted;
+            animate x { duration: Theme.normal; easing: ease-out; }
+            animate background { duration: Theme.normal; }
+        }
+    }
+    press := Pressable {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        activated => { root.flip(); }
+    }
+}
+
+export component TextField {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <bool> error: false;
+    callback edited(text: string);
+    callback accepted(text: string);
+
+    public function focus-input() { input.focus(); }
+    public function select-all() { input.select-all(); }
+
+    min-height: Theme.control-height;
+    max-height: Theme.control-height;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    forward-focus: input;
+
+    Rectangle {
+        background: Theme.surface-raised;
+        border-radius: Theme.radius-sm;
+        border-width: root.error || input.has-focus ? 2px : 1px;
+        border-color: root.error ? Theme.danger : input.has-focus ? Theme.accent : Theme.border-strong;
+    }
+
+    clip-area := Rectangle {
+        x: Theme.space-3;
+        width: parent.width - 2 * Theme.space-3;
+        clip: true;
+
+        if root.text == "": Text {
+            width: 100%;
+            height: 100%;
+            text: root.placeholder;
+            color: Theme.text-faint;
+            font-size: Theme.text-md;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        input := TextInput {
+            property <length> computed-x;
+            x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.computed-x));
+            width: max(parent.width - self.text-cursor-width, self.preferred-width);
+            height: 100%;
+            vertical-alignment: center;
+            single-line: true;
+            color: Theme.text;
+            font-size: Theme.text-md;
+            selection-background-color: Theme.accent.with-alpha(0.45);
+            selection-foreground-color: Theme.text;
+
+            cursor-position-changed(pos) => {
+                if pos.x + self.computed-x < 0px {
+                    self.computed-x = -pos.x;
+                } else if pos.x + self.computed-x > parent.width - self.text-cursor-width {
+                    self.computed-x = parent.width - pos.x - self.text-cursor-width;
+                }
+            }
+            edited => { root.edited(self.text); }
+            accepted => { root.accepted(self.text); }
+        }
+    }
+}
+
+export component Field inherits VerticalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <string> error;
+    spacing: 6px;
+
+    Text {
+        text: root.label.to-uppercase();
+        color: Theme.text-muted;
+        font-family: Theme.font-display;
+        font-size: Theme.text-sm;
+        font-weight: Theme.weight-bold;
+        letter-spacing: Theme.tracking-wide;
+    }
+    @children
+    if root.error != "": HorizontalLayout {
+        spacing: 6px;
+        Icon {
+            source: Icons.alert;
+            color: Theme.danger;
+            size: 13px;
+        }
+        Text {
+            text: root.error;
+            color: Theme.danger;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+            horizontal-stretch: 1;
+        }
+    }
+    if root.error == "" && root.help != "": Text {
+        text: root.help;
+        color: Theme.text-faint;
+        font-size: Theme.text-sm;
+        wrap: word-wrap;
+    }
+}
+
+export component RadioCard {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> selected;
+    callback clicked();
+
+    min-height: layout.min-height;
+    horizontal-stretch: 1;
+    forward-focus: press;
+
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        background: root.selected ? Theme.accent-soft : press.hovered ? Theme.surface-hover : Theme.surface-raised;
+        border-width: press.keyboard-focus ? 2px : 1px;
+        border-color: press.keyboard-focus ? Theme.focus : root.selected ? Theme.accent : Theme.border;
+        clip: true;
+        animate background, border-color { duration: Theme.fast; }
+        if root.selected: Rectangle {
+            x: 0;
+            width: Theme.stripe;
+            background: Theme.accent;
+        }
+    }
+    layout := HorizontalLayout {
+        padding: Theme.space-3;
+        spacing: Theme.space-3;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                border-width: root.selected ? 5px : 2px;
+                border-color: root.selected ? Theme.accent : Theme.border-strong;
+                background: root.selected ? Theme.accent-text : transparent;
+            }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.title;
+                color: Theme.text;
+                font-size: Theme.text-md;
+                font-weight: Theme.weight-semibold;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.text-muted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+    }
+    press := Pressable {
+        width: 100%;
+        height: 100%;
+        activated => { root.clicked(); }
+    }
+}
+
+export component OptionRow {
+    in property <string> title;
+    in property <string> description;
+    in property <IconData> icon;
+    in property <bool> indent: false;
+    min-height: layout.min-height;
+
+    layout := HorizontalLayout {
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-3;
+        alignment: stretch;
+
+        if !Icons.is-set(root.icon) && root.indent: Rectangle {
+            width: 32px;
+        }
+        if Icons.is-set(root.icon): Rectangle {
+            width: 32px;
+            height: 32px;
+            border-radius: Theme.radius-sm;
+            background: Theme.surface-raised;
+            border-width: 1px;
+            border-color: Theme.border;
+            Icon {
+                source: root.icon;
+                color: Theme.text-muted;
+                size: Theme.icon-md;
+                height: self.size;
+            }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            alignment: center;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                color: Theme.text;
+                font-size: Theme.text-md;
+                font-weight: Theme.weight-medium;
+                wrap: word-wrap;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.text-muted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Theme.space-2;
+            horizontal-stretch: 0;
+            VerticalLayout {
+                alignment: center;
+                @children
+            }
+        }
+    }
+}

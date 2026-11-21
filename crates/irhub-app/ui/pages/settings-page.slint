@@ -1,0 +1,167 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Hub } from "../store.slint";
+import { Button } from "../components/button.slint";
+import { Toggle, OptionRow } from "../components/controls.slint";
+import { Divider, PageHeader, Section } from "../components/display.slint";
+import { MenuPanel, MenuRow } from "../components/menu.slint";
+
+component DefaultProfilePicker {
+    min-width: button.min-width;
+    min-height: button.min-height;
+    button := Button {
+        text: Hub.default-profile;
+        caps: false;
+        icon: Icons.chevrons-up-down;
+        clicked => { menu.show(); }
+    }
+    menu := PopupWindow {
+        x: root.width - Theme.menu-width;
+        y: root.height + Theme.space-1;
+        width: Theme.menu-width;
+        height: panel.preferred-height;
+        panel := MenuPanel {
+            for profile in Hub.profiles: MenuRow {
+                text: profile;
+                checked: profile == Hub.default-profile;
+                activated => { Hub.set-default-profile(profile); }
+            }
+        }
+    }
+}
+
+export component SettingsPage inherits VerticalLayout {
+    PageHeader {
+        title: "Settings";
+    }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: Theme.space-5 + Theme.space-1;
+            padding-right: Theme.space-3;
+            padding-bottom: Theme.space-6;
+
+            Section {
+                title: "Startup";
+                OptionRow {
+                    icon: Icons.power;
+                    title: "Start irHub with Windows";
+                    description: "Opens in the tray when you sign in to Windows.";
+                    Toggle {
+                        checked <=> Hub.start-with-windows;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.download;
+                    title: "Start in the tray";
+                    Toggle {
+                        checked <=> Hub.start-minimized;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+            }
+
+            Section {
+                title: "Window";
+                OptionRow {
+                    icon: Icons.arrow-down;
+                    title: "Minimize to the tray";
+                    description: "Minimizing hides irHub from the taskbar and Alt + Tab.";
+                    Toggle {
+                        checked <=> Hub.minimize-to-tray;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.x;
+                    title: "Close to the tray";
+                    Toggle {
+                        checked <=> Hub.close-to-tray;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.keyboard;
+                    title: "Show or hide with Ctrl + Shift + I";
+                    Toggle {
+                        checked <=> Hub.global-hotkey;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+            }
+
+            Section {
+                title: "Profiles";
+                OptionRow {
+                    icon: Icons.layers;
+                    title: "Profile to open on startup";
+                    DefaultProfilePicker { }
+                }
+            }
+
+            Section {
+                title: "Apps";
+                OptionRow {
+                    icon: Icons.search;
+                    title: "Detect installed apps";
+                    description: "Whether to detect installed simracing apps that aren't in the profile.";
+                    Toggle {
+                        checked <=> Hub.show-detected-apps;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+                if Hub.hidden-detected > 0: Divider { }
+                if Hub.hidden-detected > 0: OptionRow {
+                    icon: Icons.eye-off;
+                    title: "Hidden apps";
+                    description: Hub.hidden-detected == 1 ? "1 found app is hidden." : "\{Hub.hidden-detected} found apps are hidden.";
+                    Button {
+                        text: "Show again";
+                        clicked => { Hub.show-hidden-detected(); }
+                    }
+                }
+            }
+
+            Section {
+                title: "Data";
+                OptionRow {
+                    icon: Icons.upload;
+                    title: "Import from iRacing Manager";
+                    description: "Adds the apps from iRacing Manager to this profile. Apps already in it are skipped.";
+                    Button {
+                        text: "Import";
+                        clicked => { Hub.import-iracing-manager(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.folder;
+                    title: "Data folder";
+                    description: Hub.data-folder;
+                    Button {
+                        text: "Open";
+                        icon: Icons.external;
+                        clicked => { Hub.open-data-folder(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.file;
+                    title: "Log files";
+                    description: "Logs from the last 14 days.";
+                    Button {
+                        text: "Open";
+                        icon: Icons.external;
+                        clicked => { Hub.open-logs-folder(); }
+                    }
+                }
+            }
+        }
+    }
+}

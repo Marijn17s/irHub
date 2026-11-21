@@ -1,0 +1,297 @@
+import { Theme, Icons, IconData } from "../theme.slint";
+import { Icon } from "icon.slint";
+
+export component Card inherits Rectangle {
+    in property <length> padding-x: 0px;
+    in property <length> padding-y: 0px;
+    background: Theme.surface;
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: Theme.border;
+    clip: true;
+
+    VerticalLayout {
+        padding-left: root.padding-x;
+        padding-right: root.padding-x;
+        padding-top: root.padding-y;
+        padding-bottom: root.padding-y;
+        @children
+    }
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.border;
+}
+
+export enum Tone { neutral, accent, success, warning, danger, info }
+
+export global ToneStyle {
+    public pure function color(tone: Tone) -> color {
+        if (tone == Tone.accent) { return Theme.accent; }
+        if (tone == Tone.success) { return Theme.success; }
+        if (tone == Tone.warning) { return Theme.warning; }
+        if (tone == Tone.danger) { return Theme.danger; }
+        if (tone == Tone.info) { return Theme.info; }
+        return Theme.text-muted;
+    }
+
+    public pure function soft(tone: Tone) -> color {
+        if (tone == Tone.accent) { return Theme.accent-soft; }
+        if (tone == Tone.success) { return Theme.success-soft; }
+        if (tone == Tone.warning) { return Theme.warning-soft; }
+        if (tone == Tone.danger) { return Theme.danger-soft; }
+        if (tone == Tone.info) { return Theme.info-soft; }
+        return Theme.surface-raised;
+    }
+
+    public pure function pulse(on: bool) -> float {
+        return on ? (Math.sin(animation-tick() / 2.5ms * 1deg) + 1) / 2 * 0.7 + 0.3 : 1;
+    }
+}
+
+export component Led {
+    in property <color> color;
+    in property <bool> lit: true;
+    in property <length> size: 7px;
+    width: root.size;
+    height: root.size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    if root.lit: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.size + 6px;
+        height: root.size + 6px;
+        border-radius: self.width / 2;
+        background: root.color.with-alpha(0.2);
+    }
+    Rectangle {
+        border-radius: root.size / 2;
+        background: root.lit ? root.color : Theme.border-strong;
+        animate background { duration: Theme.normal; }
+    }
+}
+
+// Status indicator
+export component StatusPill {
+    in property <string> text;
+    in property <Tone> tone: Tone.neutral;
+    in property <bool> pulsing: false;
+
+    min-width: layout.min-width;
+    height: 24px;
+    horizontal-stretch: 0;
+
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        background: ToneStyle.soft(root.tone);
+    }
+    layout := HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 10px;
+        spacing: 7px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Led {
+                color: ToneStyle.color(root.tone);
+                lit: root.tone != Tone.neutral;
+                opacity: ToneStyle.pulse(root.pulsing);
+            }
+        }
+        Text {
+            text: root.text.to-uppercase();
+            color: ToneStyle.color(root.tone);
+            font-family: Theme.font-display;
+            font-size: 13px;
+            font-weight: Theme.weight-bold;
+            letter-spacing: Theme.tracking;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Attribute inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> faint: false;
+    Text {
+        text: root.text.to-uppercase();
+        color: root.faint ? Theme.text-faint : Theme.text-muted;
+        font-family: Theme.font-display;
+        font-size: Theme.text-sm;
+        font-weight: Theme.weight-bold;
+        letter-spacing: Theme.tracking;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component AppIcon {
+    in property <image> source;
+    in property <string> initial;
+    in property <length> size: 36px;
+    width: root.size;
+    height: root.size;
+
+    property <length> tile: root.size;
+
+    Rectangle {
+        border-radius: Theme.radius-md;
+        background: Theme.surface-raised;
+        border-width: 1px;
+        border-color: Theme.border;
+
+        if root.source.width > 0: Image {
+            source: root.source;
+            width: root.tile * 0.72;
+            height: root.tile * 0.72;
+            image-fit: contain;
+            image-rendering: smooth;
+        }
+        if root.source.width == 0: Text {
+            text: root.initial != "" ? root.initial.to-uppercase() : "?";
+            color: Theme.text-muted;
+            font-family: Theme.font-display;
+            font-size: root.tile * 0.5;
+            font-weight: Theme.weight-bold;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: root.tile;
+            height: root.tile;
+            overflow: clip;
+        }
+    }
+}
+
+export component PageHeader inherits HorizontalLayout {
+    vertical-stretch: 0;
+    in property <string> title;
+    spacing: Theme.space-4;
+    padding-bottom: Theme.space-4;
+    min-height: 40px;
+
+    Text {
+        text: root.title.to-uppercase();
+        color: Theme.text;
+        font-family: Theme.font-display;
+        font-size: Theme.text-2xl;
+        font-weight: Theme.weight-bold;
+        letter-spacing: Theme.tracking;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+        overflow: elide;
+    }
+    HorizontalLayout {
+        spacing: Theme.space-2;
+        alignment: end;
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: Theme.space-2;
+                @children
+            }
+        }
+    }
+}
+
+export component SectionTitle inherits HorizontalLayout {
+    in property <string> text;
+    alignment: start;
+
+    Text {
+        text: root.text.to-uppercase();
+        color: Theme.text-muted;
+        font-family: Theme.font-display;
+        font-size: Theme.text-sm;
+        font-weight: Theme.weight-bold;
+        letter-spacing: Theme.tracking-wide;
+        vertical-alignment: center;
+    }
+}
+
+// A group of settings: a SectionTitle above a Card holding the rows
+export component Section inherits VerticalLayout {
+    in property <string> title;
+    in property <length> padding-x: Theme.space-4;
+    in property <length> padding-y: Theme.space-1;
+    spacing: Theme.space-2;
+
+    SectionTitle { text: root.title; }
+    Card {
+        padding-x: root.padding-x;
+        padding-y: root.padding-y;
+        @children
+    }
+}
+
+export component ColumnLabel inherits Text {
+    color: Theme.text-faint;
+    font-family: Theme.font-display;
+    font-size: Theme.text-xs;
+    font-weight: Theme.weight-bold;
+    letter-spacing: Theme.tracking-wide;
+    vertical-alignment: center;
+}
+
+export component ColumnHeader inherits Rectangle {
+    height: 30px;
+    background: Theme.bg.with-alpha(0.35);
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.border;
+    }
+    HorizontalLayout {
+        @children
+    }
+}
+
+export component EmptyState inherits VerticalLayout {
+    in property <IconData> icon;
+    in property <string> title;
+    in property <string> description;
+    alignment: center;
+    spacing: Theme.space-3;
+    padding: Theme.space-6;
+
+    HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            width: 56px;
+            height: 56px;
+            border-radius: Theme.radius-md;
+            background: Theme.surface-raised;
+            border-width: 1px;
+            border-color: Theme.border-strong;
+            Icon {
+                source: root.icon;
+                color: Theme.text-muted;
+                size: 24px;
+                height: self.size;
+            }
+        }
+    }
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-size: Theme.text-lg;
+        font-weight: Theme.weight-semibold;
+        horizontal-alignment: center;
+    }
+    if root.description != "": Text {
+        text: root.description;
+        color: Theme.text-muted;
+        font-size: Theme.text-md;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: center;
+        spacing: Theme.space-2;
+        padding-top: Theme.space-2;
+        @children
+    }
+}

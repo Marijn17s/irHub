@@ -1,0 +1,285 @@
+import { Theme, Icons, IconData } from "../theme.slint";
+import { Hub, Page } from "../store.slint";
+import { Led } from "display.slint";
+import { Icon } from "icon.slint";
+import { Pressable } from "pressable.slint";
+import { MenuPanel, MenuRow, MenuDivider } from "menu.slint";
+
+component NavTab {
+    in property <string> text;
+    in property <IconData> icon;
+    in property <Page> page;
+    in property <string> badge;
+    in property <bool> dot: false;
+
+    property <bool> selected: Hub.page == root.page;
+    min-width: layout.min-width;
+    horizontal-stretch: 0;
+    forward-focus: press;
+
+    Rectangle {
+        y: Theme.space-2;
+        height: parent.height - 2 * Theme.space-2;
+        border-radius: Theme.radius-sm;
+        background: press.pressed ? Theme.surface-pressed : press.hovered && !root.selected ? Theme.surface-hover : transparent;
+        border-width: press.keyboard-focus ? 2px : 0px;
+        border-color: Theme.focus;
+        animate background { duration: Theme.fast; }
+    }
+    Rectangle {
+        y: parent.height - self.height;
+        x: Theme.space-2;
+        width: parent.width - 2 * Theme.space-2;
+        height: root.selected ? Theme.stripe : 0px;
+        background: Theme.accent;
+        animate height { duration: Theme.normal; easing: ease-out; }
+    }
+
+    layout := HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        spacing: Theme.space-2;
+        alignment: center;
+
+        if Icons.is-set(root.icon): Icon {
+            source: root.icon;
+            color: root.selected || press.hovered ? Theme.text : Theme.text-muted;
+            size: Theme.icon-lg;
+        }
+        if root.text != "": Text {
+            text: root.text.to-uppercase();
+            color: root.selected || press.hovered ? Theme.text : Theme.text-muted;
+            font-family: Theme.font-display;
+            font-size: Theme.text-lg;
+            font-weight: Theme.weight-bold;
+            letter-spacing: Theme.tracking;
+            vertical-alignment: center;
+        }
+        if root.badge != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: max(20px, badge-text.preferred-width + 10px);
+                height: 18px;
+                border-radius: 9px;
+                background: Theme.success-soft;
+                badge-text := Text {
+                    text: root.badge;
+                    color: Theme.success;
+                    font-family: Theme.font-display;
+                    font-size: Theme.text-sm;
+                    font-weight: Theme.weight-bold;
+                }
+            }
+        }
+    }
+    if root.dot: Rectangle {
+        x: parent.width / 2 + 5px;
+        y: parent.height / 2 - 11px;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: Theme.info;
+        border-width: 2px;
+        border-color: Theme.chrome;
+    }
+    press := Pressable {
+        width: 100%;
+        height: 100%;
+        activated => { Hub.page = root.page; }
+    }
+}
+
+component ProfileSwitcher {
+    property <bool> is-default: Hub.active-profile == Hub.default-profile;
+    width: 196px;
+    height: 40px;
+    forward-focus: press;
+
+    Rectangle {
+        border-radius: Theme.radius-md;
+        background: press.pressed ? Theme.surface-pressed : press.hovered ? Theme.surface-hover : Theme.surface;
+        border-width: press.keyboard-focus ? 2px : 1px;
+        border-color: press.keyboard-focus ? Theme.focus : Theme.border-strong;
+        animate background { duration: Theme.fast; }
+    }
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-3;
+        Icon {
+            source: Icons.layers;
+            color: Theme.text-muted;
+        }
+        Text {
+            text: Hub.active-profile;
+            color: Theme.text;
+            font-family: Theme.font-display;
+            font-size: Theme.text-lg;
+            font-weight: Theme.weight-bold;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Icon {
+            source: Icons.chevrons-up-down;
+            size: Theme.icon-sm;
+        }
+    }
+    press := Pressable {
+        width: 100%;
+        height: 100%;
+        activated => { menu.show(); }
+    }
+    menu := PopupWindow {
+        x: 0;
+        y: root.height + Theme.space-2;
+        width: max(root.width, Theme.menu-width);
+        height: panel.preferred-height;
+        panel := MenuPanel {
+            for profile in Hub.profiles: MenuRow {
+                text: profile;
+                checked: profile == Hub.active-profile;
+                trailing: profile == Hub.default-profile ? "Default" : "";
+                activated => { Hub.switch-profile(profile); }
+            }
+            MenuDivider { }
+            MenuRow {
+                text: "New profile…";
+                icon: Icons.plus;
+                activated => { Hub.new-profile(); }
+            }
+            MenuRow {
+                text: "Rename…";
+                icon: Icons.pencil;
+                activated => { Hub.rename-profile(Hub.active-profile); }
+            }
+            MenuRow {
+                text: "Duplicate";
+                icon: Icons.copy;
+                activated => { Hub.duplicate-profile(Hub.active-profile); }
+            }
+            MenuRow {
+                text: "Open on startup";
+                icon: Icons.star;
+                enabled: !root.is-default;
+                activated => { Hub.set-default-profile(Hub.active-profile); }
+            }
+            MenuDivider { }
+            MenuRow {
+                text: "Delete…";
+                icon: Icons.trash;
+                danger: true;
+                activated => { Hub.delete-profile(Hub.active-profile); }
+            }
+        }
+    }
+}
+
+component GantryLight inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> on;
+    spacing: 7px;
+
+    VerticalLayout {
+        alignment: center;
+        Led {
+            color: Theme.success;
+            lit: root.on;
+            size: 9px;
+        }
+    }
+    Text {
+        text: root.label.to-uppercase();
+        color: root.on ? Theme.text : Theme.text-faint;
+        font-family: Theme.font-display;
+        font-size: Theme.text-md;
+        font-weight: Theme.weight-bold;
+        letter-spacing: Theme.tracking;
+        vertical-alignment: center;
+    }
+}
+
+component IracingGantry inherits Rectangle {
+    height: 34px;
+    min-width: layout.min-width;
+    horizontal-stretch: 0;
+    border-radius: 17px;
+    background: Theme.bg;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    layout := HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        spacing: Theme.space-4;
+        Text {
+            text: "IRACING";
+            color: Theme.text-muted;
+            font-family: Theme.font-display;
+            font-size: Theme.text-md;
+            font-weight: Theme.weight-bold;
+            letter-spacing: Theme.tracking;
+            vertical-alignment: center;
+        }
+        GantryLight {
+            label: "UI";
+            on: Hub.iracing-ui;
+        }
+        GantryLight {
+            label: "Sim";
+            on: Hub.iracing-sim;
+        }
+        GantryLight {
+            label: "Session";
+            on: Hub.iracing-connected;
+        }
+    }
+}
+
+export component TopBar inherits Rectangle {
+    height: Theme.topbar-height;
+    background: Theme.chrome;
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-1;
+
+        VerticalLayout {
+            alignment: center;
+            ProfileSwitcher { }
+        }
+        Rectangle { width: Theme.space-3; }
+        NavTab {
+            text: "Apps";
+            page: Page.apps;
+            badge: Hub.running-count > 0 ? "\{Hub.running-count}" : "";
+        }
+        NavTab {
+            text: "Activity";
+            page: Page.activity;
+        }
+        NavTab {
+            text: "Settings";
+            page: Page.settings;
+        }
+        Rectangle { horizontal-stretch: 1; }
+        VerticalLayout {
+            alignment: center;
+            IracingGantry { }
+        }
+        Rectangle { width: Theme.space-2; }
+        NavTab {
+            icon: Icons.info;
+            text: "";
+            page: Page.about;
+            dot: Hub.update-available;
+        }
+    }
+}

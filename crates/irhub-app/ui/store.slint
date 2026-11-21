@@ -1,0 +1,190 @@
+// The UI's view model: everything pages read, and every action they can request.
+// Rust fills these globals (src/bridge.rs) and handles the callbacks; pages never hold state that the engine owns.
+
+export enum AppStatus { stopped, starting, running, stopping, not-found, failed }
+export enum NoticeKind { info, success, warning, error }
+export enum Page { apps, activity, settings, about }
+
+export struct AppRow {
+    id: string,
+    name: string,
+    initial: string,
+    path: string,
+    icon: image,
+    status: AppStatus,
+    // Failure reason or other detail shown under the name
+    detail: string,
+    starts-with-ui: bool,
+    starts-with-sim: bool,
+    window-note: string,
+}
+
+// A detected app that isn't in the profile yet
+export struct DetectedRow {
+    id: string,
+    name: string,
+    initial: string,
+    path: string,
+    icon: image,
+}
+
+export struct ToastData {
+    id: int,
+    kind: NoticeKind,
+    message: string,
+}
+
+export struct LogRow {
+    time: string,
+    kind: NoticeKind,
+    message: string,
+}
+
+// One block of rendered Markdown (release notes) kind: 1-3 heading, 4 paragraph, 5 bullet, 6 quote
+export struct NoteBlock {
+    kind: int,
+    text: string,
+}
+
+export global Hub {
+    // navigation
+    in-out property <Page> page: Page.apps;
+
+    // state from the engine
+    in property <[AppRow]> apps;
+    in property <int> running-count;
+    in property <[DetectedRow]> detected;
+    in property <int> hidden-detected;
+    in property <[string]> profiles;
+    in property <string> active-profile;
+    in property <string> default-profile;
+    in property <bool> iracing-ui;
+    in property <bool> iracing-sim;
+    in property <bool> iracing-connected;
+    in property <[ToastData]> toasts;
+    in property <[LogRow]> activity;
+    in property <string> version;
+    in property <string> data-folder;
+
+    // settings (written back through settings-changed)
+    in-out property <bool> start-with-windows;
+    in-out property <bool> start-minimized;
+    in-out property <bool> global-hotkey;
+    in-out property <bool> minimize-to-tray;
+    in-out property <bool> close-to-tray;
+    in-out property <bool> apps-as-list;
+    in-out property <bool> show-detected-apps: true;
+    in-out property <bool> beta-updates;
+
+    // updates
+    in property <bool> update-available;
+    in property <string> update-version;
+    in property <bool> checking-updates;
+    in property <bool> can-update;
+    in property <string> update-status;
+
+    // app actions
+    callback start(id: string);
+    callback stop(id: string);
+    callback start-all();
+    callback stop-all();
+    callback add-app();
+    callback edit-app(id: string);
+    callback duplicate-app(id: string);
+    callback remove-app(id: string);
+    callback move-app(id: string, offset: int);
+    callback open-app-folder(id: string);
+    callback add-detected(id: string);
+    callback add-all-detected();
+    callback hide-detected(id: string);
+    callback show-hidden-detected();
+
+    // profiles
+    callback switch-profile(name: string);
+    callback new-profile();
+    callback rename-profile(name: string);
+    callback duplicate-profile(name: string);
+    callback delete-profile(name: string);
+    callback set-default-profile(name: string);
+
+    // misc
+    callback settings-changed();
+    callback import-iracing-manager();
+    callback open-data-folder();
+    callback open-logs-folder();
+    callback open-url(url: string);
+    callback dismiss-toast(id: int);
+    callback clear-activity();
+    callback check-updates();
+    callback show-update();
+    callback quit();
+}
+
+// App editor dialog
+export global Editor {
+    in-out property <bool> open;
+    in-out property <bool> is-new;
+    in-out property <string> id;
+    in-out property <string> name;
+    in-out property <string> path;
+    in-out property <string> args;
+    in-out property <image> icon;
+    in-out property <bool> custom-icon;
+    in-out property <int> behaviour;
+    in-out property <bool> start-ui;
+    in-out property <bool> stop-ui;
+    in-out property <bool> start-sim;
+    in-out property <bool> stop-sim;
+    in-out property <bool> in-start-all;
+    in-out property <bool> in-stop-all;
+    in-out property <string> name-error;
+    in-out property <string> path-error;
+
+    callback browse-path();
+    callback browse-icon();
+    callback reset-icon();
+    callback save();
+    callback cancel();
+    callback remove();
+}
+
+// Single line text prompt (profile names)
+export global Prompt {
+    in-out property <bool> open;
+    in-out property <string> title;
+    in-out property <string> description;
+    in-out property <string> label;
+    in-out property <string> value;
+    in-out property <string> error;
+    in-out property <string> confirm-label: "Save";
+    callback changed(value: string);
+    callback confirm();
+    callback cancel();
+}
+
+// Confirmation with up to three choices
+export global Confirm {
+    in-out property <bool> open;
+    in-out property <string> title;
+    in-out property <string> message;
+    in-out property <string> confirm-label: "OK";
+    // Optional middle choice
+    in-out property <string> secondary-label;
+    in-out property <bool> danger;
+    callback confirm();
+    callback secondary();
+    callback cancel();
+}
+
+// The "update available" dialog
+export global Updater {
+    in-out property <bool> open;
+    in property <string> current-version;
+    in property <string> new-version;
+    in property <[NoteBlock]> notes;
+    // -1 while not downloading, otherwise 0..1
+    in property <float> progress: -1;
+    in property <string> error;
+    callback install();
+    callback later();
+}

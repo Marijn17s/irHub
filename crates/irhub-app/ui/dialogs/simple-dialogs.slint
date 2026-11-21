@@ -1,0 +1,166 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Prompt, Confirm, Updater } from "../store.slint";
+import { Button, ButtonKind } from "../components/button.slint";
+import { TextField, Field } from "../components/controls.slint";
+import { Dialog, DialogFooter } from "../components/overlay.slint";
+
+export component PromptDialog inherits Dialog {
+    title: Prompt.title;
+    subtitle: Prompt.description;
+    panel-width: 460px;
+    grab-focus: false;
+    close-requested => { Prompt.cancel(); }
+
+    VerticalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-top: Theme.space-1;
+        padding-bottom: Theme.space-5;
+        Field {
+            label: Prompt.label;
+            error: Prompt.error;
+            field := TextField {
+                text <=> Prompt.value;
+                error: Prompt.error != "";
+                init => {
+                    self.focus-input();
+                    self.select-all();
+                }
+                edited(value) => { Prompt.changed(value); }
+                accepted => {
+                    if (Prompt.error == "" && Prompt.value != "") {
+                        Prompt.confirm();
+                    }
+                }
+            }
+        }
+    }
+
+    DialogFooter {
+        Rectangle { horizontal-stretch: 1; }
+        Button {
+            text: Prompt.confirm-label;
+            kind: ButtonKind.primary;
+            enabled: Prompt.error == "" && Prompt.value != "";
+            clicked => { Prompt.confirm(); }
+        }
+        Button {
+            text: "Cancel";
+            clicked => { Prompt.cancel(); }
+        }
+    }
+}
+
+export component ConfirmDialog inherits Dialog {
+    title: Confirm.title;
+    panel-width: 480px;
+    close-requested => { Confirm.cancel(); }
+
+    VerticalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-top: Theme.space-1;
+        padding-bottom: Theme.space-5;
+        Text {
+            text: Confirm.message;
+            color: Theme.text-muted;
+            font-size: Theme.text-md;
+            wrap: word-wrap;
+        }
+    }
+
+    DialogFooter {
+        Rectangle { horizontal-stretch: 1; }
+        Button {
+            text: Confirm.confirm-label;
+            kind: Confirm.danger ? ButtonKind.danger : ButtonKind.primary;
+            clicked => { Confirm.confirm(); }
+        }
+        if Confirm.secondary-label != "": Button {
+            text: Confirm.secondary-label;
+            clicked => { Confirm.secondary(); }
+        }
+        Button {
+            text: "Cancel";
+            kind: ButtonKind.ghost;
+            clicked => { Confirm.cancel(); }
+        }
+    }
+}
+
+export component UpdateDialog inherits Dialog {
+    title: "Update available";
+    subtitle: "irHub " + Updater.new-version + " is ready to install. You have " + Updater.current-version + ".";
+    panel-height: 560px;
+    close-requested => {
+        if (Updater.progress < 0) {
+            Updater.later();
+        }
+    }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            padding-left: Theme.space-5;
+            padding-right: Theme.space-5;
+            padding-bottom: Theme.space-4;
+            spacing: Theme.space-2;
+            alignment: start;
+            for block in Updater.notes: Text {
+                text: block.kind == 5 ? "•  " + block.text : block.text;
+                color: block.kind <= 3 ? Theme.text : block.kind == 6 ? Theme.text-faint : Theme.text-muted;
+                font-size: block.kind == 1 ? Theme.text-xl : block.kind == 2 ? Theme.text-lg : Theme.text-md;
+                font-weight: block.kind <= 3 ? Theme.weight-semibold : Theme.weight-regular;
+                font-italic: block.kind == 6;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    if Updater.progress >= 0 || Updater.error != "": VerticalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
+        if Updater.error != "": Text {
+            text: Updater.error;
+            color: Theme.danger;
+            font-size: Theme.text-md;
+            wrap: word-wrap;
+        }
+        if Updater.progress >= 0: Text {
+            text: Updater.progress >= 1 ? "Installing… irHub restarts in a moment." : "Downloading… \{Math.round(Updater.progress * 100)}%";
+            color: Theme.text-muted;
+            font-size: Theme.text-sm;
+        }
+        if Updater.progress >= 0: Rectangle {
+            height: 6px;
+            border-radius: 3px;
+            background: Theme.surface-raised;
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(Updater.progress, 0, 1);
+                border-radius: 3px;
+                background: Theme.accent;
+                animate width { duration: Theme.normal; }
+            }
+        }
+    }
+
+    DialogFooter {
+        Rectangle { horizontal-stretch: 1; }
+        Button {
+            text: "Update and restart";
+            icon: Icons.download;
+            kind: ButtonKind.primary;
+            enabled: Updater.progress < 0;
+            clicked => { Updater.install(); }
+        }
+        Button {
+            text: "Later";
+            enabled: Updater.progress < 0;
+            clicked => { Updater.later(); }
+        }
+    }
+}

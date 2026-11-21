@@ -1,0 +1,213 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Editor } from "../store.slint";
+import { Button, ButtonKind } from "../components/button.slint";
+import { Toggle, TextField, Field, RadioCard, OptionRow } from "../components/controls.slint";
+import { Divider, AppIcon, Section, SectionTitle } from "../components/display.slint";
+import { Dialog, DialogFooter } from "../components/overlay.slint";
+
+export component AppEditorDialog inherits Dialog {
+    title: Editor.is-new ? "Add app" : "Edit app";
+    subtitle: Editor.is-new ? "" : Editor.name;
+    panel-height: 720px;
+    close-requested => { Editor.cancel(); }
+
+    ScrollView {
+        vertical-stretch: 1;
+        // Slint sizes a scroll area from layout children only, and the wrapper below isn't one.
+        content-height: max(self.visible-height, body.min-height);
+        // The scroll area swallows clicks, so it gets its own click-to-defocus layer.
+        Rectangle {
+            min-width: body.min-width;
+            min-height: body.min-height;
+            TouchArea {
+                clicked => { root.defocus(); }
+            }
+            body := VerticalLayout {
+                padding-left: Theme.space-5;
+                padding-right: Theme.space-5;
+                padding-top: Theme.space-1;
+                padding-bottom: Theme.space-5;
+                spacing: Theme.space-4;
+                alignment: start;
+
+                HorizontalLayout {
+                    spacing: Theme.space-4;
+                    VerticalLayout {
+                        spacing: Theme.space-2;
+                        alignment: start;
+                        AppIcon {
+                            source: Editor.icon;
+                            initial: "?";
+                            size: 64px;
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: Theme.space-2;
+                        horizontal-stretch: 1;
+                        Field {
+                            label: "Name";
+                            error: Editor.name-error;
+                            TextField {
+                                text <=> Editor.name;
+                                placeholder: "e.g. SimHub";
+                                error: Editor.name-error != "";
+                                edited => { Editor.name-error = ""; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space-2;
+                            alignment: start;
+                            Button {
+                                text: "Change icon…";
+                                icon: Icons.image;
+                                small: true;
+                                clicked => { Editor.browse-icon(); }
+                            }
+                            if Editor.custom-icon: Button {
+                                text: "Use app's icon";
+                                kind: ButtonKind.ghost;
+                                small: true;
+                                clicked => { Editor.reset-icon(); }
+                            }
+                        }
+                    }
+                }
+
+                Field {
+                    label: "Program";
+                    help: "The .exe, .bat or .cmd file to start.";
+                    error: Editor.path-error;
+                    HorizontalLayout {
+                        spacing: Theme.space-2;
+                        TextField {
+                            text <=> Editor.path;
+                            placeholder: "C:\\Program Files\\…\\App.exe";
+                            error: Editor.path-error != "";
+                            edited => { Editor.path-error = ""; }
+                        }
+                        Button {
+                            text: "Browse…";
+                            icon: Icons.folder;
+                            clicked => { Editor.browse-path(); }
+                        }
+                    }
+                }
+
+                Field {
+                    label: "Launch arguments";
+                    help: "Optional. Passed to the program when it starts.";
+                    TextField {
+                        text <=> Editor.args;
+                        placeholder: "None";
+                    }
+                }
+
+                Section {
+                    title: "Automation";
+                    padding-y: 0px;
+                    OptionRow {
+                        icon: Icons.wheel;
+                        title: "Start when an iRacing session begins";
+                        description: "When you load into a car and the simulator is ready.";
+                        Toggle {
+                            checked <=> Editor.start-sim;
+                        }
+                    }
+                    Divider { }
+                    OptionRow {
+                        indent: true;
+                        title: "Stop when the session ends";
+                        description: "When you leave the session or close the simulator.";
+                        Toggle {
+                            checked <=> Editor.stop-sim;
+                        }
+                    }
+                    Divider { }
+                    OptionRow {
+                        icon: Icons.monitor;
+                        title: "Start when the iRacing UI opens";
+                        Toggle {
+                            checked <=> Editor.start-ui;
+                        }
+                    }
+                    Divider { }
+                    OptionRow {
+                        indent: true;
+                        title: "Stop when the iRacing UI closes";
+                        Toggle {
+                            checked <=> Editor.stop-ui;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: Theme.space-2;
+                    SectionTitle { text: "Window after starting"; }
+                    RadioCard {
+                        title: "Show normally";
+                        description: "Leave the window as the app opens it.";
+                        selected: Editor.behaviour == 0;
+                        clicked => { Editor.behaviour = 0; }
+                    }
+                    RadioCard {
+                        title: "Start hidden";
+                        description: "Start the app without a window. Some apps ignore this.";
+                        selected: Editor.behaviour == 1;
+                        clicked => { Editor.behaviour = 1; }
+                    }
+                    RadioCard {
+                        title: "Minimize";
+                        description: "Minimize the window as soon as it appears.";
+                        selected: Editor.behaviour == 2;
+                        clicked => { Editor.behaviour = 2; }
+                    }
+                    RadioCard {
+                        title: "Close to tray";
+                        description: "Close the window once it appears. The app keeps running in its own tray icon.";
+                        selected: Editor.behaviour == 3;
+                        clicked => { Editor.behaviour = 3; }
+                    }
+                }
+
+                Section {
+                    title: "Start all and Stop all";
+                    padding-y: 0px;
+                    OptionRow {
+                        title: "Include in Start all";
+                        Toggle {
+                            checked <=> Editor.in-start-all;
+                        }
+                    }
+                    Divider { }
+                    OptionRow {
+                        title: "Include in Stop all";
+                        description: "Also determines whether quitting irHub can stop this app.";
+                        Toggle {
+                            checked <=> Editor.in-stop-all;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    DialogFooter {
+        if !Editor.is-new: Button {
+            text: "Remove";
+            icon: Icons.trash;
+            kind: ButtonKind.danger-subtle;
+            clicked => { Editor.remove(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Button {
+            text: Editor.is-new ? "Add app" : "Save";
+            kind: ButtonKind.primary;
+            clicked => { Editor.save(); }
+        }
+        Button {
+            text: "Cancel";
+            clicked => { Editor.cancel(); }
+        }
+    }
+}

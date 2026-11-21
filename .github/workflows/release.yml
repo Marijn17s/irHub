@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $v = if ($env:INPUT_VERSION) { $env:INPUT_VERSION } else { $env:GITHUB_REF_NAME }
+          $v = $v.Trim() -replace '^v', ''
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "'$v' is not a version like 2.0.0 or 2.0.0-beta.1" }
+          if (-not (Select-String -Path RELEASENOTES.md -SimpleMatch "Version $v" -Quiet)) {
+            Write-Output "::warning::RELEASENOTES.md has no 'Version $v' section"
+          }
+          "value=$v" >> $env:GITHUB_OUTPUT
+          "pre=$($v.Contains('-'))" >> $env:GITHUB_OUTPUT
+
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Quality gate
+        shell: pwsh
+        run: ./tools/gate.ps1
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version 0.0.1298
+
+      - name: Pack
+        shell: pwsh
+        run: ./tools/pack.ps1 -Version "${{ steps.version.outputs.value }}"
+
+      - name: Upload draft release
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          PRE: ${{ steps.version.outputs.pre }}
+        run: |
+          $upload = @("upload", "github", "--repoUrl", "https://github.com/$env:GITHUB_REPOSITORY",
+            "--token", $env:GITHUB_TOKEN, "--channel", "win", "--outputDir", "target/releases",
+            "--releaseName", "irHub $env:VERSION", "--tag", "v$env:VERSION", "--targetCommitish", $env:GITHUB_SHA)
+          if ($env:PRE -eq "True") { $upload += "--pre" }
+          vpk @upload
+          if ($LASTEXITCODE -ne 0) { throw "vpk upload failed" }

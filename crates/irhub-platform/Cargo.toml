@@ -1,0 +1,39 @@
+[package]
+name = "irhub-platform"
+description = "OS adapters for irHub: processes, windows, icons, autostart, single instance."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+irhub-core.workspace = true
+tracing.workspace = true
+auto-launch = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+dirs = "6"
+windows-registry = "0.6"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = [
+    "Wdk_System_SystemInformation",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

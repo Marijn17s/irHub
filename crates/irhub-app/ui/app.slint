@@ -1,0 +1,132 @@
+import "fonts/BarlowSemiCondensed-Medium.ttf";
+import "fonts/BarlowSemiCondensed-SemiBold.ttf";
+import "fonts/BarlowSemiCondensed-Bold.ttf";
+import { Palette } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Hub, Editor, Prompt, Confirm, Updater, Page } from "store.slint";
+import { TopBar } from "components/topbar.slint";
+import { ToastStack } from "components/overlay.slint";
+import { AppsPage } from "pages/apps-page.slint";
+import { ActivityPage } from "pages/activity-page.slint";
+import { SettingsPage } from "pages/settings-page.slint";
+import { AboutPage } from "pages/about-page.slint";
+import { AppEditorDialog } from "dialogs/app-editor.slint";
+import { PromptDialog, ConfirmDialog, UpdateDialog } from "dialogs/simple-dialogs.slint";
+
+export { Hub, Editor, Prompt, Confirm, Updater, Page }
+export { AppRow, AppStatus, ToastData, LogRow, NoteBlock, NoticeKind } from "store.slint";
+
+export component MainWindow inherits Window {
+    title: "irHub";
+    icon: Icons.logo;
+    background: Theme.bg;
+    default-font-family: "Segoe UI";
+    default-font-size: Theme.text-md;
+    min-width: 900px;
+    min-height: 600px;
+    preferred-width: 1120px;
+    preferred-height: 740px;
+    forward-focus: shortcuts;
+    in-out property <bool> repaint-phase;
+
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    // Full window layer that forces redraw using `repaint-phase`
+    Rectangle {
+        background: root.repaint-phase ? Theme.bg : Theme.bg.with-alpha(0.99);
+    }
+
+    shortcuts := FocusScope {
+        KeyBinding {
+            keys: @keys(Control + N);
+            activated => { Hub.add-app(); }
+        }
+        KeyBinding {
+            keys: @keys(Control + Comma);
+            activated => { Hub.page = Page.settings; }
+        }
+
+        VerticalLayout {
+            TopBar { }
+
+            Rectangle {
+                vertical-stretch: 1;
+                content := VerticalLayout {
+                    x: max(0px, (parent.width - self.width) / 2);
+                    width: min(parent.width, Hub.page == Page.settings || Hub.page == Page.about
+                        ? Theme.reading-max-width + 2 * Theme.space-5 : Theme.content-max-width);
+                    padding-left: Theme.space-5;
+                    padding-right: Theme.space-5;
+                    padding-top: Theme.space-5;
+                    padding-bottom: Theme.space-4;
+
+                    if Hub.page == Page.apps: AppsPage { vertical-stretch: 1; }
+                    if Hub.page == Page.activity: ActivityPage { vertical-stretch: 1; }
+                    if Hub.page == Page.settings: SettingsPage { vertical-stretch: 1; }
+                    if Hub.page == Page.about: AboutPage { vertical-stretch: 1; }
+                }
+            }
+        }
+    }
+
+    ToastStack {
+        width: 380px;
+        height: self.preferred-height;
+        x: parent.width - self.width - Theme.space-5;
+        y: parent.height - self.height - Theme.space-5;
+    }
+
+    if Editor.open: AppEditorDialog { }
+    if Updater.open: UpdateDialog { }
+    if Prompt.open: PromptDialog { }
+    if Confirm.open: ConfirmDialog { }
+}
+
+export component Tray inherits SystemTrayIcon {
+    in property <[string]> profiles;
+    in property <string> active-profile;
+    in property <bool> any-running;
+    in property <bool> has-apps;
+    callback show-window();
+    callback start-all();
+    callback stop-all();
+    callback switch-profile(name: string);
+    callback quit();
+
+    icon: Icons.logo;
+    tooltip: root.any-running ? "irHub (apps running)" : "irHub";
+    clicked => { root.show-window(); }
+
+    Menu {
+        MenuItem {
+            title: "Open irHub";
+            activated => { root.show-window(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Start all";
+            enabled: root.has-apps;
+            activated => { root.start-all(); }
+        }
+        MenuItem {
+            title: "Stop all";
+            enabled: root.any-running;
+            activated => { root.stop-all(); }
+        }
+        MenuSeparator { }
+        Menu {
+            title: "Profile";
+            for profile in root.profiles: MenuItem {
+                title: profile;
+                checkable: true;
+                checked: profile == root.active-profile;
+                activated => { root.switch-profile(profile); }
+            }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Quit irHub";
+            activated => { root.quit(); }
+        }
+    }
+}

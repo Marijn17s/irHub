@@ -1,0 +1,18 @@
+[package]
+name = "test-dummy"
+description = "Disposable process used by irhub-platform's integration tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "irhub-test-dummy"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Graphics_Gdi"]
+
+[lints]
+workspace = true
