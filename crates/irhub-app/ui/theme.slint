@@ -1,0 +1,141 @@
+import { IconSet, PathElem } from "@lucide";
+
+export struct IconData {
+    paths: [PathElem],
+    svg: image,
+}
+
+export global Theme {
+    // color roles
+    out property <color> bg: #0b0c0f; // content area
+    out property <color> chrome: #101216; // top bar
+    out property <color> surface: #14161b; // tiles, cards, dialogs
+    out property <color> surface-alt: #171a1f; // alternate rows in lists
+    out property <color> surface-hover: #1b1e24;
+    out property <color> surface-raised: #1f2228; // inputs, menus, secondary buttons
+    out property <color> surface-pressed: #292d35;
+    out property <color> border: #252930;
+    out property <color> border-strong: #363b45;
+
+    out property <color> text: #eef0f3;
+    out property <color> text-muted: #a3a9b4;
+    out property <color> text-faint: #737985;
+
+    out property <color> accent: #ff7a1a;
+    out property <color> accent-hover: #ff8f3d;
+    out property <color> accent-pressed: #e2650d;
+    out property <color> accent-text: #170c03;
+    out property <color> accent-soft: #ff7a1a24;
+
+    out property <color> success: #34d17a;
+    out property <color> success-soft: #34d17a1f;
+    out property <color> warning: #f5c518;
+    out property <color> warning-soft: #f5c5181f;
+    out property <color> danger: #ff5252;
+    out property <color> danger-hover: #ff6e6e;
+    out property <color> danger-soft: #ff525222;
+    out property <color> info: #4aa3ff;
+    out property <color> info-soft: #4aa3ff22;
+
+    out property <color> focus: #f5f6f8;
+    out property <color> scrim: #050608cc;
+    out property <color> shadow: #000000a8;
+
+    // fonts
+    out property <string> font-display: "Barlow Semi Condensed";
+    out property <string> font-mono: "Cascadia Mono";
+    out property <length> tracking: 0.6px;
+    out property <length> tracking-wide: 1.2px;
+    out property <length> stripe: 3px;
+
+    // spacing scale
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 24px;
+    out property <length> space-6: 32px;
+
+    // radii
+    out property <length> radius-sm: 3px;
+    out property <length> radius-md: 4px;
+    out property <length> radius-lg: 6px;
+
+    // type scale
+    out property <length> text-xs: 11px;
+    out property <length> text-sm: 12px;
+    out property <length> text-md: 14px;
+    out property <length> text-lg: 16px;
+    out property <length> text-xl: 20px;
+    out property <length> text-2xl: 26px;
+    out property <length> text-3xl: 32px;
+    out property <int> weight-regular: 400;
+    out property <int> weight-medium: 500;
+    out property <int> weight-semibold: 600;
+    out property <int> weight-bold: 700;
+
+    // sizes
+    out property <length> control-height: 34px;
+    out property <length> control-height-sm: 28px;
+    out property <length> icon-sm: 14px;
+    out property <length> icon-md: 16px;
+    out property <length> icon-lg: 20px;
+    out property <length> topbar-height: 56px;
+    out property <length> content-max-width: 1200px;
+    out property <length> reading-max-width: 760px; // settings and about
+    out property <length> tile-min-width: 232px;
+    out property <length> tile-height: 204px;
+    out property <length> detected-tile-height: 112px;
+    out property <length> dialog-width: 560px;
+    out property <length> menu-width: 220px;
+    out property <duration> fast: 90ms;
+    out property <duration> normal: 160ms;
+}
+
+export global Icons {
+    out property <IconData> play: { paths: [{ command: IconSet.Play.paths[0].command, has_fill: true }] };
+    out property <IconData> stop: { svg: @image-url("icons/stop.svg") };
+    out property <IconData> plus: { paths: IconSet.Plus.paths };
+    out property <IconData> more: { paths: IconSet.EllipsisVertical.paths };
+    out property <IconData> pencil: { paths: IconSet.Pencil.paths };
+    out property <IconData> trash: { paths: IconSet.Trash2.paths };
+    out property <IconData> copy: { paths: IconSet.Copy.paths };
+    out property <IconData> folder: { paths: IconSet.Folder.paths };
+    out property <IconData> x: { paths: IconSet.X.paths };
+    out property <IconData> check: { paths: IconSet.Check.paths };
+    out property <IconData> chevrons-up-down: { paths: IconSet.ChevronsUpDown.paths };
+    out property <IconData> arrow-up: { paths: IconSet.ArrowUp.paths };
+    out property <IconData> arrow-down: { paths: IconSet.ArrowDown.paths };
+    out property <IconData> arrow-left: { paths: IconSet.ArrowLeft.paths };
+    out property <IconData> arrow-right: { paths: IconSet.ArrowRight.paths };
+    out property <IconData> star: { paths: IconSet.Star.paths };
+    out property <IconData> grid: { paths: IconSet.LayoutGrid.paths };
+    out property <IconData> list: { paths: IconSet.LayoutList.paths };
+    out property <IconData> activity: { paths: IconSet.Activity.paths };
+    out property <IconData> info: { paths: IconSet.Info.paths };
+    out property <IconData> refresh: { paths: IconSet.RefreshCw.paths };
+    out property <IconData> external: { paths: IconSet.ExternalLink.paths };
+    out property <IconData> alert: { paths: IconSet.TriangleAlert.paths };
+    out property <IconData> check-circle: { paths: IconSet.CircleCheck.paths };
+    out property <IconData> x-circle: { paths: IconSet.CircleX.paths };
+    out property <IconData> layers: { paths: IconSet.Layers.paths };
+    out property <IconData> power: { paths: IconSet.Power.paths };
+    out property <IconData> download: { paths: IconSet.Download.paths };
+    out property <IconData> upload: { paths: IconSet.Upload.paths };
+    out property <IconData> monitor: { paths: IconSet.Monitor.paths };
+    out property <IconData> wheel: { svg: @image-url("icons/wheel.svg") };
+    out property <IconData> keyboard: { paths: IconSet.Keyboard.paths };
+    out property <IconData> search: { paths: IconSet.Search.paths };
+    out property <IconData> eye-off: { paths: IconSet.EyeOff.paths };
+    out property <IconData> image: { paths: IconSet.Image.paths };
+    out property <IconData> file: { paths: IconSet.File.paths };
+    out property <IconData> github: { svg: @image-url("icons/github.svg") };
+    out property <IconData> bug: { paths: IconSet.Bug.paths };
+    out property <IconData> flag: { paths: IconSet.Flag.paths };
+    out property <IconData> flask: { paths: IconSet.FlaskConical.paths };
+    out property <image> logo: @image-url("../assets/logo.png");
+
+    public pure function is-set(icon: IconData) -> bool {
+        return icon.paths.length > 0 || icon.svg.width > 0;
+    }
+}

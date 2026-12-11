@@ -1,0 +1,19 @@
+[package]
+name = "irhub-sim"
+description = "Simulator telemetry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+irhub-core.workspace = true
+tracing.workspace = true
+crossbeam-channel.workspace = true
+
+# kerb refuses to compile on non-Windows targets so it's only pulled in on Windows
+[target.'cfg(windows)'.dependencies]
+kerb = { version = "=0.4.0", default-features = false, features = ["iracing"] }
+
+[lints]
+workspace = true

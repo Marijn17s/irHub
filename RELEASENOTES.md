@@ -1,5 +1,21 @@
 # irHub changelogs
 
+## Version 2.0.0
+This version is a complete rewrite with a new look, new features and a big leap in performance. Your apps, profiles and settings carry over seamlessly
+
+Changes:
+- Rewritten from the ground up as a single native app
+- Redesigned interface with the familiar tiles layout or optional list view
+- Added detection of installed companion apps that show up as suggestions
+- Added an Activity page with logs of common events
+- Expanded system tray menu with Open, Start all, Stop all, profile switching and Quit
+
+Performance compared to version 1.2.0:
+- 63x less CPU usage
+- Up to 143x less memory usage: from 86 MB in tray and 105 MB opened, down to as low as 600 KB in tray and 7 MB opened
+- 8x faster startup time: window opens within 0.1 seconds and recovers from the system tray 3x faster
+- 6.7x smaller install and 7.2x faster update
+
 ## Version 1.2.0
 This version brings a few small new features, major performance improvements and fixes
 

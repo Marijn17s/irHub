@@ -1,0 +1,141 @@
+import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Hub } from "../store.slint";
+import { Button, ButtonKind } from "../components/button.slint";
+import { OptionRow, Toggle } from "../components/controls.slint";
+import { Card, Divider, PageHeader, Section } from "../components/display.slint";
+
+export component AboutPage inherits VerticalLayout {
+    PageHeader {
+        title: "About";
+    }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: Theme.space-5 + Theme.space-1;
+            padding-right: Theme.space-3;
+            padding-bottom: Theme.space-6;
+
+            Card {
+                Rectangle {
+                    min-height: identity.min-height;
+
+                    property <int> cols: 16;
+                    property <int> rows: 14;
+                    property <length> cell: 10px;
+                    for n in self.cols * self.rows: Rectangle {
+                        property <int> c: Math.mod(n, parent.cols);
+                        property <int> r: Math.floor(n / parent.cols);
+                        visible: Math.mod(self.c + self.r, 2) == 0;
+                        x: parent.width - (parent.cols - self.c) * parent.cell;
+                        y: self.r * parent.cell;
+                        width: parent.cell;
+                        height: parent.cell;
+                        background: Theme.text.with-alpha(0.11 * (self.c + 1) / parent.cols);
+                    }
+
+                    identity := HorizontalLayout {
+                        padding: Theme.space-5;
+                        spacing: Theme.space-4;
+                        Image {
+                            source: Icons.logo;
+                            width: 64px;
+                            height: 64px;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: Theme.space-1;
+                            Text {
+                                text: "IRHUB";
+                                color: Theme.text;
+                                font-family: Theme.font-display;
+                                font-size: Theme.text-3xl;
+                                font-weight: Theme.weight-bold;
+                                letter-spacing: Theme.tracking;
+                            }
+                            Text {
+                                text: "Version " + Hub.version;
+                                color: Theme.text-muted;
+                                font-size: Theme.text-md;
+                            }
+                            Text {
+                                text: "Starts and stops your simracing apps around iRacing.";
+                                color: Theme.text-faint;
+                                font-size: Theme.text-md;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if Hub.can-update || Hub.update-available || Hub.checking-updates: Section {
+                title: "Updates";
+                OptionRow {
+                    icon: Hub.update-available ? Icons.download : Icons.check-circle;
+                    title: Hub.update-available ? "irHub " + Hub.update-version + " is available" : "Updates";
+                    description: Hub.update-status;
+                    if Hub.update-available: Button {
+                        text: "View update";
+                        kind: ButtonKind.primary;
+                        clicked => { Hub.show-update(); }
+                    }
+                    if !Hub.update-available: Button {
+                        text: Hub.checking-updates ? "Checking…" : "Check for updates";
+                        icon: Icons.refresh;
+                        enabled: Hub.can-update && !Hub.checking-updates;
+                        clicked => { Hub.check-updates(); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.flask;
+                    title: "Include beta versions";
+                    description: "Betas get new features earlier but can be unstable.";
+                    Toggle {
+                        checked <=> Hub.beta-updates;
+                        toggled => { Hub.settings-changed(); }
+                    }
+                }
+            }
+
+            Section {
+                title: "Help";
+                OptionRow {
+                    icon: Icons.bug;
+                    title: "Report a problem or request a feature";
+                    description: "Opens the issue tracker on GitHub.";
+                    Button {
+                        text: "Open";
+                        icon: Icons.external;
+                        clicked => { Hub.open-url("https://github.com/Marijn17s/irHub/issues/new/choose"); }
+                    }
+                }
+                Divider { }
+                OptionRow {
+                    icon: Icons.github;
+                    title: "Source code and release notes";
+                    description: "irHub is open source under the Clear BSD license.";
+                    Button {
+                        text: "GitHub";
+                        icon: Icons.external;
+                        clicked => { Hub.open-url("https://github.com/Marijn17s/irHub"); }
+                    }
+                }
+            }
+
+            Section {
+                title: "Built with";
+                padding-x: Theme.space-2;
+                HorizontalLayout {
+                    alignment: start;
+                    AboutSlint {
+                        width: 136px;
+                    }
+                }
+            }
+        }
+    }
+}

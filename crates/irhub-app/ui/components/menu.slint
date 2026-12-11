@@ -1,0 +1,96 @@
+import { Theme, Icons, IconData } from "../theme.slint";
+import { Icon } from "icon.slint";
+
+// Custom dropdown and context menus
+//     popup := PopupWindow {
+//         x: …; y: …;
+//         width: Theme.menu-width;
+//         height: panel.preferred-height;
+//         panel := MenuPanel {
+//             MenuRow { text: "Edit…"; icon: Icons.pencil; activated => { … } }
+//             MenuDivider { }
+//         }
+//     }
+
+export component MenuPanel inherits Rectangle {
+    background: Theme.surface-raised;
+    border-radius: Theme.radius-sm;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-offset-y: 8px;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    min-height: layout.min-height;
+    preferred-height: layout.preferred-height;
+
+    layout := VerticalLayout {
+        padding: Theme.space-1;
+        @children
+    }
+}
+
+export component MenuRow {
+    in property <string> text;
+    in property <IconData> icon;
+    // Shows a check mark in the icon column (for "pick one" menus such as profiles)
+    in property <bool> checked: false;
+    // Small muted text on the right, e.g. "Default"
+    in property <string> trailing;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    callback activated();
+
+    height: 32px;
+
+    property <color> foreground: !root.enabled ? Theme.text-faint : root.danger ? Theme.danger : Theme.text;
+
+    property <bool> hot: root.enabled && touch.has-hover;
+    Rectangle {
+        border-radius: 2px;
+        background: !root.hot ? transparent : root.danger ? Theme.danger-soft : Theme.surface-pressed;
+    }
+    if root.hot: Rectangle {
+        x: 0;
+        width: 2px;
+        background: root.danger ? Theme.danger : Theme.accent;
+    }
+    HorizontalLayout {
+        padding-left: Theme.space-2;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-2;
+        Icon {
+            source: root.checked ? Icons.check : root.icon;
+            color: root.checked ? Theme.accent : root.danger && root.enabled ? Theme.danger : Theme.text-muted;
+            opacity: root.enabled ? 1 : 0.5;
+        }
+        Text {
+            text: root.text;
+            color: root.foreground;
+            font-size: Theme.text-md;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if root.trailing != "": Text {
+            text: root.trailing;
+            color: Theme.text-faint;
+            font-size: Theme.text-sm;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.activated(); }
+    }
+}
+
+export component MenuDivider {
+    height: Theme.space-2 + 1px;
+    Rectangle {
+        x: Theme.space-1;
+        width: parent.width - 2 * Theme.space-1;
+        height: 1px;
+        background: Theme.border;
+    }
+}

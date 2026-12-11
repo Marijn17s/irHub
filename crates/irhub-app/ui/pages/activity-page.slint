@@ -1,0 +1,92 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Hub } from "../store.slint";
+import { Button, ButtonKind } from "../components/button.slint";
+import { Card, PageHeader, EmptyState, ColumnHeader, ColumnLabel } from "../components/display.slint";
+import { NoticeStyle } from "../components/overlay.slint";
+import { Icon } from "../components/icon.slint";
+
+export component ActivityPage inherits VerticalLayout {
+    spacing: Theme.space-3;
+
+    PageHeader {
+        title: "Activity";
+        Button {
+            text: "Open log files";
+            icon: Icons.folder;
+            kind: ButtonKind.ghost;
+            clicked => { Hub.open-logs-folder(); }
+        }
+        Button {
+            text: "Clear";
+            icon: Icons.trash;
+            enabled: Hub.activity.length > 0;
+            clicked => { Hub.clear-activity(); }
+        }
+    }
+
+    Card {
+        vertical-stretch: 1;
+        if Hub.activity.length == 0: EmptyState {
+            icon: Icons.activity;
+            title: "No activity yet";
+        }
+        if Hub.activity.length > 0: ColumnHeader {
+            HorizontalLayout {
+                padding-left: Theme.stripe + Theme.space-3;
+                padding-right: Theme.space-4;
+                spacing: Theme.space-3;
+                ColumnLabel {
+                    text: "TIME";
+                    width: 64px;
+                }
+                ColumnLabel {
+                    text: "MESSAGE";
+                    horizontal-stretch: 1;
+                }
+            }
+        }
+        if Hub.activity.length > 0: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                for entry[i] in Hub.activity: Rectangle {
+                    min-height: line.min-height;
+                    background: Math.mod(i, 2) == 1 ? Theme.surface-alt : Theme.surface;
+                    Rectangle {
+                        x: 0;
+                        width: Theme.stripe;
+                        background: NoticeStyle.color(entry.kind);
+                    }
+                    line := HorizontalLayout {
+                        padding-left: Theme.stripe + Theme.space-3;
+                        padding-right: Theme.space-4;
+                        padding-top: Theme.space-2;
+                        padding-bottom: Theme.space-2;
+                        spacing: Theme.space-3;
+                        Text {
+                            text: entry.time;
+                            color: Theme.text-faint;
+                            font-size: Theme.text-sm;
+                            font-family: Theme.font-mono;
+                            width: 64px;
+                            vertical-alignment: center;
+                        }
+                        Icon {
+                            source: NoticeStyle.icon(entry.kind);
+                            color: NoticeStyle.color(entry.kind);
+                        }
+                        Text {
+                            text: entry.message;
+                            color: Theme.text;
+                            font-size: Theme.text-md;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

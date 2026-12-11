@@ -1,0 +1,195 @@
+import { Theme, Icons, IconData } from "../theme.slint";
+import { IconButton } from "button.slint";
+import { Icon } from "icon.slint";
+import { Hub, NoticeKind, ToastData } from "../store.slint";
+
+export component Dialog inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <length> panel-width: Theme.dialog-width;
+    // Fixed panel height for scrolling bodies; 0 = fit the content
+    in property <length> panel-height: 0px;
+    // Set to false when a child (e.g. a text field) takes the initial focus itself
+    in property <bool> grab-focus: true;
+    callback close-requested();
+
+    // Empty space defocus
+    public function defocus() { keys.focus(); }
+
+    background: Theme.scrim;
+
+    // Swallow clicks and the mouse wheel so nothing behind the dialog reacts or scrolls
+    TouchArea {
+        clicked => { root.defocus(); }
+        scroll-event => { return accept; }
+    }
+
+    keys := FocusScope {
+        init => {
+            if (root.grab-focus) {
+                self.focus();
+            }
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close-requested();
+                return accept;
+            }
+            return reject;
+        }
+
+        panel := Rectangle {
+            width: min(root.panel-width, root.width - 2 * Theme.space-5);
+            height: root.panel-height > 0
+                ? min(root.panel-height, root.height - 2 * Theme.space-5)
+                : min(layout.preferred-height, root.height - 2 * Theme.space-5);
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            background: Theme.surface;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border-strong;
+            drop-shadow-blur: 40px;
+            drop-shadow-color: Theme.shadow;
+            drop-shadow-offset-y: 16px;
+            clip: true;
+
+            TouchArea {
+                clicked => { root.defocus(); }
+                scroll-event => { return accept; }
+            }
+            Rectangle {
+                y: 0;
+                height: Theme.stripe;
+                background: Theme.accent;
+            }
+
+            layout := VerticalLayout {
+                HorizontalLayout {
+                    padding-left: Theme.space-5;
+                    padding-right: Theme.space-3;
+                    padding-top: Theme.space-4 + Theme.stripe;
+                    padding-bottom: Theme.space-3;
+                    spacing: Theme.space-3;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: Theme.space-1;
+                        alignment: center;
+                        Text {
+                            text: root.title.to-uppercase();
+                            color: Theme.text;
+                            font-family: Theme.font-display;
+                            font-size: Theme.text-2xl;
+                            font-weight: Theme.weight-bold;
+                            letter-spacing: Theme.tracking;
+                            wrap: word-wrap;
+                        }
+                        if root.subtitle != "": Text {
+                            text: root.subtitle;
+                            color: Theme.text-muted;
+                            font-size: Theme.text-md;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        IconButton {
+                            icon: Icons.x;
+                            clicked => { root.close-requested(); }
+                        }
+                    }
+                }
+                @children
+            }
+        }
+    }
+}
+
+export component DialogFooter inherits Rectangle {
+    background: Theme.bg.with-alpha(0.35);
+    border-width: 0px;
+    min-height: layout.min-height;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.border;
+    }
+    layout := HorizontalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
+        @children
+    }
+}
+
+export global NoticeStyle {
+    public pure function color(kind: NoticeKind) -> color {
+        if (kind == NoticeKind.success) { return Theme.success; }
+        if (kind == NoticeKind.warning) { return Theme.warning; }
+        if (kind == NoticeKind.error) { return Theme.danger; }
+        return Theme.info;
+    }
+
+    public pure function icon(kind: NoticeKind) -> IconData {
+        if (kind == NoticeKind.success) { return Icons.check-circle; }
+        if (kind == NoticeKind.warning) { return Icons.alert; }
+        if (kind == NoticeKind.error) { return Icons.x-circle; }
+        return Icons.info;
+    }
+}
+
+component Toast inherits Rectangle {
+    in property <ToastData> data;
+    min-height: layout.min-height;
+    background: Theme.surface-raised;
+    border-radius: Theme.radius-sm;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-offset-y: 8px;
+
+    Rectangle {
+        x: 0;
+        width: Theme.stripe;
+        background: NoticeStyle.color(root.data.kind);
+    }
+
+    layout := HorizontalLayout {
+        padding: Theme.space-3;
+        padding-left: Theme.space-3 + Theme.stripe;
+        padding-right: Theme.space-1;
+        spacing: Theme.space-3;
+        Icon {
+            source: NoticeStyle.icon(root.data.kind);
+            color: NoticeStyle.color(root.data.kind);
+            size: Theme.icon-lg;
+        }
+        Text {
+            text: root.data.message;
+            color: Theme.text;
+            font-size: Theme.text-md;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.x;
+                small: true;
+                clicked => { Hub.dismiss-toast(root.data.id); }
+            }
+        }
+    }
+}
+
+export component ToastStack inherits VerticalLayout {
+    alignment: end;
+    spacing: Theme.space-2;
+    for toast in Hub.toasts: Toast {
+        data: toast;
+    }
+}

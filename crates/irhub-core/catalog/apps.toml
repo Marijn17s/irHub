@@ -1,0 +1,240 @@
+# Apps to detect
+
+apply_recommended = false
+
+[[app]]
+id = "1simracing"
+name = "1simracing"
+exe = ["1simracing.exe"]
+paths = ['%LOCALAPPDATA%\1simracing\1simracing.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "coach-dave-delta"
+name = "Coach Dave Delta"
+names = ["Delta by Coach Dave", "Coach Dave Academy Delta"]
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "crew-chief"
+name = "Crew Chief"
+names = ["CrewChiefV4"]
+exe = ["CrewChiefV4.exe"]
+paths = [
+    '%ProgramFiles(x86)%\Britton IT Ltd\CrewChiefV4\CrewChiefV4.exe',
+    '%ProgramFiles%\Britton IT Ltd\CrewChiefV4\CrewChiefV4.exe',
+]
+start = "session"
+stop = "session"
+window = "normal"
+
+[[app]]
+id = "edge-overlays"
+name = "Edge Overlays"
+start = "session"
+stop = "session"
+
+[[app]]
+id = "fanalab"
+name = "Fanatec FanaLab"
+names = ["FanaLab"]
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "garage61"
+name = "Garage 61"
+names = ["Garage 61 Telemetry Agent", "garage61"]
+exe = ["garage61-launcher.exe"]
+paths = ['%APPDATA%\garage61-install\garage61-launcher.exe']
+start = "ui"
+stop = "ui"
+window = "normal"
+
+[[app]]
+id = "gofast"
+name = "GO FAST"
+names = ["GO Setups"]
+exe = ["GOFast.App.exe"]
+paths = ['%LOCALAPPDATA%\GOFast\current\GOFast.App.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "gsi-simos"
+name = "GSI simOS"
+exe = ["GSISimOS.exe"]
+paths = ['%ProgramFiles%\GSI simOS\GSISimOS.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "ioverlay"
+name = "iOverlay"
+paths = [
+    '%LOCALAPPDATA%\Programs\iOverlay\iOverlay.exe',
+    '%ProgramFiles%\iOverlay\iOverlay.exe',
+]
+start = "session"
+stop = "session"
+
+[[app]]
+id = "irsidekick-livery"
+name = "irSidekick Livery"
+exe = ["irSidekickLivery.exe"]
+paths = ['%LOCALAPPDATA%\Programs\irSidekick\Livery\irSidekickLivery.exe']
+start = "session"
+stop = "session"
+window = "hidden"
+
+[[app]]
+id = "itelemetry"
+name = "iTelemetry"
+exe = ["iTelemetry.exe"]
+paths = ['%LOCALAPPDATA%\Programs\iTelemetry\iTelemetry.exe']
+start = "session"
+stop = "session"
+window = "normal"
+
+[[app]]
+id = "jrt"
+name = "Joel Real Timing"
+names = ["JRT Server"]
+exe = ["Timing.exe"]
+folder = "Joel Real Timing"
+paths = ['%SystemDrive%\Joel Real Timing\Timing.exe']
+start = "session"
+stop = "session"
+
+[[app]]
+id = "jrt-overlays"
+name = "JRT Overlays"
+exe = ["electron-overlays.exe"]
+folder = "Joel Real Timing"
+paths = ['%SystemDrive%\Joel Real Timing\Electron-Overlays\electron-overlays.exe']
+start = "session"
+stop = "session"
+
+[[app]]
+id = "kapps"
+name = "Kapps"
+paths = [
+    '%LOCALAPPDATA%\Programs\Kapps\Kapps.exe',
+    '%LOCALAPPDATA%\Kapps\Kapps.exe',
+]
+start = "session"
+stop = "session"
+
+[[app]]
+id = "marvins-aira"
+name = "Marvin's AIRA"
+names = ["Marvins AIRA", "MarvinsAIRA", "Marvin's Awesome iRacing App"]
+exe = ["MarvinsAIRARefactored.exe"]
+paths = ["%LOCALAPPDATA%\\Programs\\Marvin's Awesome iRacing App\\MarvinsAIRARefactored.exe"]
+start = "session"
+stop = "session"
+window = "minimize"
+
+[[app]]
+id = "moza-pit-house"
+name = "MOZA Pit House"
+names = ["Pit House", "PitHouse"]
+exe = ["MOZA Pit House.exe"]
+paths = ['%ProgramFiles(x86)%\MOZA Pit House\MOZA Pit House.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "moza-racing-lab"
+name = "MOZA Racing Lab"
+exe = ["MOZA Racing Lab.exe"]
+paths = ['%LOCALAPPDATA%\Programs\MOZA Racing Lab\MOZA Racing Lab.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "obs"
+name = "OBS Studio"
+exe = ["obs64.exe"]
+paths = ['%ProgramFiles%\obs-studio\bin\64bit\obs64.exe']
+start = "manual"
+stop = "manual"
+
+[[app]]
+id = "racelab"
+name = "RaceLab"
+names = ["RacelabApps"]
+exe = ["RacelabApps.exe"]
+paths = ['%LOCALAPPDATA%\racelabapps\RacelabApps.exe']
+start = "session"
+stop = "session"
+window = "normal"
+
+[[app]]
+id = "simagic-simpro"
+name = "Simagic SimPro Manager"
+names = ["SimPro Manager", "Simagic"]
+exe = ["simdaemon.exe"]
+paths = ['%ProgramFiles(x86)%\Simagic\Daemon\simdaemon.exe']
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "simhub"
+name = "SimHub"
+exe = ["SimHubWPF.exe"]
+paths = [
+    '%ProgramFiles(x86)%\SimHub\SimHubWPF.exe',
+    '%ProgramFiles%\SimHub\SimHubWPF.exe',
+]
+start = "ui"
+stop = "manual"
+window = "normal"
+
+[[app]]
+id = "simucube-tuner"
+name = "Simucube Tuner"
+exe = ["sc-tuner.exe"]
+paths = ['%ProgramFiles%\SimucubeTuner\sc-tuner.exe']
+start = "ui"
+stop = "ui"
+window = "tray"
+
+[[app]]
+id = "stream-deck"
+name = "Stream Deck"
+names = ["Elgato Stream Deck"]
+exe = ["StreamDeck.exe"]
+paths = ['%ProgramFiles%\Elgato\StreamDeck\StreamDeck.exe']
+start = "manual"
+stop = "manual"
+
+[[app]]
+id = "track-titan"
+name = "Track Titan"
+names = ["TrackTitan"]
+exe = ["TrackTitanDesktopApplication.exe"]
+paths = ['%LOCALAPPDATA%\Programs\track-titan-ghost-application\TrackTitanDesktopApplication.exe']
+start = "session"
+stop = "session"
+window = "normal"
+
+[[app]]
+id = "trading-paints"
+name = "Trading Paints"
+paths = [
+    '%ProgramFiles(x86)%\Rhinode LLC\Trading Paints\Trading Paints.exe',
+    '%ProgramFiles%\Rhinode LLC\Trading Paints\Trading Paints.exe',
+]
+start = "ui"
+stop = "ui"
+
+[[app]]
+id = "vrs-directforce"
+name = "VRS DirectForce"
+names = ["DirectForce"]
+start = "ui"
+stop = "ui"
+window = "minimize"

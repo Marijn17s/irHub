@@ -1,0 +1,38 @@
+import { Theme, IconData } from "../theme.slint";
+
+export component Icon {
+    in property <IconData> source;
+    in property <color> color: Theme.text-muted;
+    in property <length> size: Theme.icon-md;
+    width: root.size;
+    min-height: root.size;
+    horizontal-stretch: 0;
+
+    Rectangle {
+        width: root.size;
+        height: root.size;
+
+        for path in root.source.paths: Path {
+            x: 0;
+            y: 0;
+            width: root.size;
+            height: root.size;
+            viewbox-x: 0;
+            viewbox-y: 0;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: path.command;
+            stroke: root.color;
+            fill: path.has_fill ? root.color : transparent;
+            stroke-width: root.size / 24 * 2;
+            stroke-line-cap: round;
+            stroke-line-join: round;
+        }
+        if root.source.svg.width > 0: Image {
+            source: root.source.svg;
+            colorize: root.color;
+            width: root.size;
+            height: root.size;
+        }
+    }
+}

@@ -1,0 +1,56 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/irhub-core",
+    "crates/irhub-platform",
+    "crates/irhub-sim",
+    "crates/irhub-app",
+    "crates/test-dummy",
+]
+default-members = ["crates/irhub-app"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.94"
+license = "BSD-3-Clause-Clear"
+repository = "https://github.com/Marijn17s/irHub"
+authors = ["Marijn17s"]
+
+[workspace.dependencies]
+irhub-core = { path = "crates/irhub-core" }
+irhub-platform = { path = "crates/irhub-platform" }
+irhub-sim = { path = "crates/irhub-sim" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+crossbeam-channel = "0.5"
+ulid = { version = "1", features = ["serde"] }
+roxmltree = "0.20"
+tempfile = "3"
+
+[workspace.lints.rust]
+# Only OS calls need `unsafe` so they are allowed in irhub-platform/src/windows and test-dummy only
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind" # the engine recovers from a panicking command
+
+[profile.dev.package."*"]
+opt-level = 2 # keep Slint and image decoding fast in debug builds
